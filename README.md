@@ -54,6 +54,8 @@ If the repo already has a tree, the app loads it. If this browser already has pe
 - **Edit or delete:** select a person, then use **Edit details** or **Delete** in the side panel. Deleting someone removes their links to relatives, but not the relatives themselves.
 - **Move around diagrams:** drag to pan, and scroll or pinch to zoom. **Fit** shows the whole diagram.
 - **Home person:** mark someone as the **home person** to make them the starting point for the Ancestors view.
+- **Placeholders:** to add someone you know exists but don't have details for yet (say, a cousin's child), use **Add child**, **Add sibling** and so on, tick **Placeholder** and save. You don't need a name. Placeholders have a dashed outline and are labelled by how they're related, for example "Son of Peter Hale". When you find out more, open them and choose **Fill in details**. Typing a first name clears the placeholder tick automatically. **People → Placeholders** lists everyone still to research.
+- **Family crests:** **⋯ → Family crests** lists every surname in the tree. Add a crest or coat of arms image to a surname and everyone with that surname shares it. People show the crest of the surname they were born with, and also their married surname's crest if it has one. The crest appears as a small badge on tree cards and in the person's side panel. Crests keep their shape and transparency, so a PNG with a transparent background looks best.
 
 ### Views
 
@@ -94,3 +96,13 @@ Open `index.html` in a browser. Nothing needs installing. Without a GitHub conne
 - Plain HTML, CSS and JavaScript in one file. No framework, no build step, no dependencies apart from Google Fonts.
 - Talks to the GitHub REST API's [repository contents endpoints](https://docs.github.com/en/rest/repos/contents) directly from the browser.
 - Photos are cropped to small squares and stored inside the JSON as data URLs, so the whole tree is one file.
+- Crest images are scaled to fit 200 px (not cropped) and stored in `meta.crests`, keyed by lower-case surname. Placeholders are ordinary people with `"placeholder": true`. Older backups load as before.
+
+## Improvements log
+
+Changes to the app, newest first.
+
+### 2 December 2026
+
+- **Family crests.** Added **⋯ → Family crests** to upload a crest or coat of arms for each surname. Everyone with that surname shares it. A person shows the crest of the surname they were born with, and their married surname's crest too if it has one. Crests appear as a small badge on tree cards and in the side panel, with a shortcut to add one if the family doesn't have one yet. Saved in the tree file as `meta.crests`.
+- **Placeholder people.** Added a **Placeholder** option to the add and edit form, for people you know exist but don't have details for yet. They can be saved without a name, are labelled by relationship (for example "Daughter of Robert Bell"), and have dashed outlines in every view. The side panel has a **Fill in details** button, and **People** has a **Placeholders** filter. The sample family now includes one placeholder.
