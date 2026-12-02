@@ -146,6 +146,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 .ghost:hover rect,.ghost:focus-visible rect{stroke:var(--accent);fill:var(--accent-soft)}
 .ghost:focus{outline:none}
 .gh-t{font-family:var(--sans);font-size:13.5px;font-weight:500;fill:var(--accent);text-anchor:middle;dominant-baseline:central}
+.node.ph .card{fill:transparent;stroke:var(--line-strong);stroke-dasharray:6 4}
+.node.ph.sel .card{stroke:var(--accent);stroke-dasharray:6 4}
+.node.ph .nm{font-style:italic;font-weight:500;fill:var(--muted)}
+.node.ph .av{stroke-dasharray:3 3}
 .gen-label{font-family:var(--serif);font-size:13px;fill:var(--muted);font-style:italic}
 
 /* Empty / welcome */
@@ -206,6 +210,27 @@ button,input,select,textarea{font:inherit;color:inherit}
 .avatar.g-male{background:var(--male-bg);border-color:var(--male);color:var(--male)}
 .avatar.g-other{background:var(--other-bg);border-color:var(--other);color:var(--other)}
 .avatar.g-unknown{background:var(--unknown-bg);border-color:var(--unknown);color:var(--unknown)}
+.avatar.ph{border-style:dashed}
+.pcard.ph{border-style:dashed;background:transparent}
+.pcard.ph .meta b{font-style:italic;font-weight:500}
+
+/* Placeholders and crests */
+.ph-note{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:10px 12px;border:1px dashed var(--line-strong);border-radius:10px;font-size:14px;color:var(--muted)}
+.ph-box{display:grid;gap:4px;padding:10px 12px;border:1px dashed var(--line-strong);border-radius:10px}
+.dr-crests{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px}
+.crest-chip{display:inline-flex;align-items:center;gap:8px;border:0;background:none;padding:4px 6px 4px 2px;border-radius:9px;cursor:pointer;font-size:13px;color:var(--muted)}
+.crest-chip:hover{background:var(--surface-2);color:var(--ink)}
+.crest-chip img{width:40px;height:40px;object-fit:contain;display:block}
+.crest-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.crest-row:last-child{border-bottom:0}
+.crest-row.flash{background:var(--accent-soft);border-radius:10px}
+.crest-row .nm2{flex:1;min-width:0}
+.crest-row .nm2 b{display:block;font-family:var(--serif);font-weight:600;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crest-row .nm2 small{color:var(--muted);font-size:13px}
+.crest-thumb{flex:none;width:52px;height:52px;display:grid;place-items:center;border:1px dashed var(--line-strong);border-radius:9px;background:var(--surface-2);color:var(--line-strong)}
+.crest-thumb.has{border-color:transparent;background:none}
+.crest-thumb img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.crest-row .btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 
 /* Drawer */
 .drawer{position:absolute;top:0;right:0;bottom:0;width:min(380px,100%);background:var(--surface);border-left:1px solid var(--line);box-shadow:var(--shadow);overflow-y:auto;z-index:10;padding:18px 22px 28px}
@@ -307,6 +332,7 @@ details code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monosp
       <button id="menuBtn" class="btn icon" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="More options"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="4" cy="9" r="1.6" fill="currentColor"/><circle cx="9" cy="9" r="1.6" fill="currentColor"/><circle cx="14" cy="9" r="1.6" fill="currentColor"/></svg></button>
       <div id="menu" class="menu" role="menu" hidden>
         <button role="menuitem" data-menu="settings">Settings and storage</button>
+        <button role="menuitem" data-menu="crests">Family crests</button>
         <button role="menuitem" data-menu="export">Download backup (JSON)</button>
         <button role="menuitem" data-menu="import">Import from backup…</button>
         <hr>
@@ -334,6 +360,10 @@ details code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monosp
       <button type="button" class="btn icon ghost" data-close aria-label="Close">✕</button>
     </div>
     <div class="dlg-body">
+      <div class="ph-box">
+        <label class="check"><input type="checkbox" name="placeholder"> Placeholder: I know they exist but don’t have their details yet</label>
+        <small class="hint">A placeholder can be saved without a name. It’s shown with a dashed outline and labelled by how they’re related, for example “Son of Peter Hale”.</small>
+      </div>
       <div class="photo-field">
         <div id="photoPreview"></div>
         <div>
@@ -429,6 +459,22 @@ details code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monosp
   </form>
 </dialog>
 
+<!-- Family crests -->
+<dialog id="crestDlg" aria-labelledby="crTitle">
+  <div class="dlg">
+    <div class="dlg-head">
+      <h2 id="crTitle">Family crests</h2>
+      <button type="button" class="btn icon ghost" data-close aria-label="Close">✕</button>
+    </div>
+    <div class="dlg-body">
+      <p class="hint" style="margin:0">Each crest belongs to a surname, so everyone with that surname shares it. People show the crest of the surname they were born with, and also their married surname’s crest if it has one. A PNG with a transparent background looks best.</p>
+      <div id="crestList"></div>
+    </div>
+    <div class="dlg-foot"><button type="button" class="btn primary" data-close>Done</button></div>
+  </div>
+</dialog>
+<input type="file" id="crestInput" accept="image/*" hidden>
+
 <!-- Confirm -->
 <dialog id="askDlg" aria-labelledby="askTitle">
   <div class="dlg">
@@ -470,11 +516,18 @@ let ghSha = null;
 let dirty = false, rev = 0, saving = false, saveTimer = null, lastSaved = null, syncError = null, loading = false;
 let canvas = null;
 
-function emptyData(){ return { version:1, meta:{ title:'Our family', homeId:null, updated:null }, people:[] }; }
+function emptyData(){ return { version:1, meta:{ title:'Our family', homeId:null, updated:null, crests:{} }, people:[] }; }
 
 function normalise(d){
   if (!d || typeof d !== 'object' || !Array.isArray(d.people)) throw new Error('That file isn’t a family tree backup.');
   const out = { version:1, meta:Object.assign({ title:'Our family', homeId:null, updated:null }, d.meta || {}), people:[] };
+  const crests = {}, rawCrests = d.meta && d.meta.crests;
+  if (rawCrests && typeof rawCrests === 'object') for (const [k, v] of Object.entries(rawCrests)) {
+    if (!v || typeof v.image !== 'string' || !v.image.startsWith('data:image/')) continue;
+    const name = String(v.name || k).trim(), key = surnameKey(name);
+    if (key) crests[key] = { name, image:v.image };
+  }
+  out.meta.crests = crests;
   const seen = new Set();
   for (const p of d.people) {
     if (!p || p.id == null || seen.has(String(p.id))) continue;
@@ -488,6 +541,7 @@ function normalise(d){
       deceased:!!(p.deceased || p.deathDate),
       occupation:String(p.occupation || ''), notes:String(p.notes || ''),
       photo:typeof p.photo === 'string' && p.photo.startsWith('data:image/') ? p.photo : '',
+      placeholder:!!p.placeholder,
       parents:Array.isArray(p.parents) ? p.parents.map(String) : [],
       partners:Array.isArray(p.partners) ? p.partners.map(String) : []
     });
@@ -519,8 +573,30 @@ function byBirth(a, b){
   return ya - yb || a.birthDate.localeCompare(b.birthDate);
 }
 const byName = (a, b) => (a.lastName || '').localeCompare(b.lastName || '') || (a.firstName || '').localeCompare(b.firstName || '');
-const fullName = p => [p.firstName, p.lastName].filter(Boolean).join(' ').trim() || 'Unnamed';
-const initials = p => (((p.firstName || '').trim().charAt(0)) + ((p.lastName || '').trim().charAt(0))).toUpperCase() || '?';
+const plainName = p => [p.firstName, p.lastName].filter(Boolean).join(' ').trim();
+function fullName(p){
+  if (p.placeholder && !(p.firstName || '').trim()) return placeholderLabel(p);
+  return plainName(p) || 'Unnamed';
+}
+// A placeholder without a first name is described by how they're related, e.g. "Son of Peter Hale".
+function placeholderLabel(p){
+  const names = ids => ids.map(id => byId.get(id)).filter(Boolean).map(plainName).filter(Boolean);
+  const g = p.gender;
+  const ps = names(p.parents || []);
+  if (ps.length) return `${g === 'male' ? 'Son' : g === 'female' ? 'Daughter' : 'Child'} of ${ps.join(' and ')}`;
+  const ks = names(kidsOf.get(p.id) || []);
+  if (ks.length) return `${g === 'male' ? 'Father' : g === 'female' ? 'Mother' : 'Parent'} of ${ks.slice(0, 2).join(' and ')}${ks.length > 2 ? ' and others' : ''}`;
+  const ss = names(p.partners || []);
+  if (ss.length) return `${g === 'male' ? 'Husband' : g === 'female' ? 'Wife' : 'Partner'} of ${ss[0]}`;
+  return (p.lastName ? `Unknown ${p.lastName}` : 'Unknown person');
+}
+const initials = p => (p.placeholder && !(p.firstName || '').trim()) ? '?' : ((((p.firstName || '').trim().charAt(0)) + ((p.lastName || '').trim().charAt(0))).toUpperCase() || '?');
+
+/* crests are keyed by surname, so everyone with that surname shares one */
+const surnameKey = s => String(s || '').trim().toLowerCase();
+function crestFor(surname){ const k = surnameKey(surname); return (k && data.meta.crests && data.meta.crests[k]) || null; }
+const birthSurname = p => (p.birthName || '').trim() || (p.lastName || '').trim();
+function personSurnames(p){ const out = []; for (const s of [birthSurname(p), (p.lastName || '').trim()]) if (s && !out.some(o => surnameKey(o) === surnameKey(s))) out.push(s); return out; }
 const gClass = p => 'g-' + (p.gender || 'unknown');
 function lifespan(p){
   const b = yearOf(p.birthDate), d = yearOf(p.deathDate);
@@ -562,7 +638,7 @@ function personOptions(selectedId){
   return sortedPeople().map(p => `<option value="${esc(p.id)}"${p.id === selectedId ? ' selected' : ''}>${esc(fullName(p))}${lifespan(p) ? ' (' + esc(lifespan(p)) + ')' : ''}</option>`).join('');
 }
 function avatarHtml(p, size = ''){
-  return `<span class="avatar ${size} ${gClass(p)}" aria-hidden="true">${p.photo ? `<img src="${esc(p.photo)}" alt="">` : esc(initials(p))}</span>`;
+  return `<span class="avatar ${size} ${gClass(p)}${p.placeholder ? ' ph' : ''}" aria-hidden="true">${p.photo ? `<img src="${esc(p.photo)}" alt="">` : esc(initials(p))}</span>`;
 }
 
 /* text measuring for SVG labels */
@@ -818,8 +894,10 @@ function layoutTree(){
 let clipN = 0;
 function nodeSvg(p, x, y, cls = ''){
   const sel = ui.selected === p.id;
-  const name = fitText(fullName(p), '600 14.5px Literata, Georgia, serif', NW - 78);
-  const sub = fitText(lifespan(p) || p.birthPlace || '', '12px Figtree, system-ui, sans-serif', NW - 78);
+  const crest = crestFor(birthSurname(p));
+  const name = fitText(fullName(p), (p.placeholder ? 'italic 500' : '600') + ' 14.5px Literata, Georgia, serif', NW - (crest ? 96 : 78));
+  const sub = fitText(lifespan(p) || p.birthPlace || (p.placeholder ? 'Details to come' : ''), '12px Figtree, system-ui, sans-serif', NW - (crest ? 96 : 78));
+  const badge = crest ? `<image href="${esc(crest.image)}" x="${x + NW - 28}" y="${y + 8}" width="20" height="20" preserveAspectRatio="xMidYMid meet"><title>${esc(crest.name)} family crest</title></image>` : '';
   const cx = x + 32, cy = y + NH / 2, r = 21;
   let av;
   if (p.photo) {
@@ -829,8 +907,8 @@ function nodeSvg(p, x, y, cls = ''){
     av = `<circle class="av" cx="${cx}" cy="${cy}" r="${r}"/><text class="av-t" x="${cx}" y="${cy}">${esc(initials(p))}</text>`;
   }
   const label = fullName(p) + (lifespan(p) ? ', ' + lifespan(p) : '');
-  return `<g class="node ${gClass(p)}${sel ? ' sel' : ''}${p.deceased ? ' dec' : ''} ${cls}" data-id="${esc(p.id)}" tabindex="0" role="button" aria-label="${esc(label)}">
-<rect class="card" x="${x}" y="${y}" width="${NW}" height="${NH}" rx="12"/>${av}
+  return `<g class="node ${gClass(p)}${sel ? ' sel' : ''}${p.deceased ? ' dec' : ''}${p.placeholder ? ' ph' : ''} ${cls}" data-id="${esc(p.id)}" tabindex="0" role="button" aria-label="${esc(label + (p.placeholder ? ', placeholder' : ''))}">
+<rect class="card" x="${x}" y="${y}" width="${NW}" height="${NH}" rx="12"/>${av}${badge}
 <text class="nm" x="${x + 64}" y="${y + (sub ? 28 : 37)}">${esc(name)}</text>${sub ? `<text class="sub" x="${x + 64}" y="${y + 46}">${esc(sub)}</text>` : ''}</g>`;
 }
 function ghostSvg(x, y, role, forId, label){
@@ -1129,20 +1207,21 @@ function renderPeople(v){
   let list = data.people.filter(p => {
     if (ui.filter === 'living' && p.deceased) return false;
     if (ui.filter === 'deceased' && !p.deceased) return false;
+    if (ui.filter === 'placeholder' && !p.placeholder) return false;
     if (!q) return true;
     return [fullName(p), p.birthName, p.birthPlace, p.deathPlace, p.occupation, p.notes].join(' ').toLowerCase().includes(q);
   });
   list.sort(ui.sort === 'born' ? byBirth : ui.sort === 'first' ? (a, b) => fullName(a).localeCompare(fullName(b)) : byName);
   const cards = list.map(p => {
     const bits = [lifespan(p), p.birthPlace].filter(Boolean).join(', ');
-    return `<button class="pcard${ui.selected === p.id ? ' sel' : ''}" data-select="${esc(p.id)}">${avatarHtml(p)}<span class="meta"><b>${esc(fullName(p))}</b><span>${esc(bits || 'No dates yet')}</span>${p.birthName ? `<span>née ${esc(p.birthName)}</span>` : ''}</span></button>`;
+    return `<button class="pcard${ui.selected === p.id ? ' sel' : ''}${p.placeholder ? ' ph' : ''}" data-select="${esc(p.id)}">${avatarHtml(p)}<span class="meta"><b>${esc(fullName(p))}</b><span>${esc(bits || (p.placeholder ? 'Placeholder, details to come' : 'No dates yet'))}</span>${p.birthName ? `<span>née ${esc(p.birthName)}</span>` : ''}</span></button>`;
   }).join('');
   const total = data.people.length;
   v.innerHTML = `<div class="people">
     <div class="people-head">
       <input type="search" id="peopleSearch" placeholder="Search names, places, notes" value="${esc(ui.search)}" aria-label="Search people">
       <select id="peopleSort" aria-label="Sort"><option value="name">Sort by surname</option><option value="first">Sort by first name</option><option value="born">Sort by birth year</option></select>
-      <select id="peopleFilter" aria-label="Show"><option value="all">Everyone</option><option value="living">Living</option><option value="deceased">Deceased</option></select>
+      <select id="peopleFilter" aria-label="Show"><option value="all">Everyone</option><option value="living">Living</option><option value="deceased">Deceased</option><option value="placeholder">Placeholders</option></select>
       <span class="count">${list.length === total ? `${total} ${total === 1 ? 'person' : 'people'}` : `${list.length} of ${total}`}</span>
     </div>
     ${cards ? `<div class="cards">${cards}</div>` : '<p class="none">Nobody matches that search.</p>'}
@@ -1164,11 +1243,17 @@ function renderDrawer(){
   if (p.deceased) facts.push(['Died', [prettyDate(p.deathDate), p.deathPlace].filter(Boolean).join(', ') || 'Date not known']);
   if (p.occupation) facts.push(['Work', p.occupation]);
   const isHome = data.meta.homeId === p.id;
+  const surnames = personSurnames(p), withCrest = surnames.map(s => crestFor(s)).filter(Boolean);
+  const crestsHtml = withCrest.length
+    ? `<div class="dr-crests">${withCrest.map(c => `<button class="crest-chip" data-act="crests" data-key="${esc(surnameKey(c.name))}" title="Change or remove the ${esc(c.name)} crest"><img src="${esc(c.image)}" alt="">${esc(c.name)} family crest</button>`).join('')}</div>`
+    : surnames.length ? `<div class="dr-crests"><button class="btn small ghost" data-act="crests" data-key="${esc(surnameKey(surnames[0]))}">Add the ${esc(surnames[0])} family crest</button></div>` : '';
   d.innerHTML = `
     <div class="dr-top">${avatarHtml(p, 'lg')}<button class="btn icon ghost" data-act="close" aria-label="Close details">✕</button></div>
     <h2 class="dr-name">${esc(fullName(p))}</h2>
     ${p.birthName && p.birthName !== p.lastName ? `<p class="dr-born">Born ${esc([p.firstName, p.birthName].filter(Boolean).join(' '))}</p>` : ''}
     ${lifespan(p) ? `<p class="dr-life">${esc(lifespan(p))}</p>` : ''}
+    ${p.placeholder ? `<div class="ph-note"><span>Placeholder. Add their details when you find them.</span><button class="btn small" data-act="edit">Fill in details</button></div>` : ''}
+    ${crestsHtml}
     ${facts.length ? `<dl class="facts">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
     ${p.notes ? `<div class="notes">${esc(p.notes)}</div>` : ''}
     <div class="quick">
@@ -1250,6 +1335,7 @@ $('#drawer').addEventListener('click', async e => {
   switch (a.dataset.act) {
     case 'close': select(null); break;
     case 'edit': openPersonDialog(p); break;
+    case 'crests': openCrests(a.dataset.key); break;
     case 'add-parent': case 'add-partner': case 'add-child': case 'add-sibling': quickAdd(a.dataset.act.slice(4), p.id); break;
     case 'show-ancestors': ui.focus.ancestors = p.id; setView('ancestors'); break;
     case 'show-descendants': ui.focus.descendants = p.id; setView('descendants'); break;
@@ -1284,7 +1370,7 @@ function quickAdd(role, forId){
 }
 
 /* ---------- person dialog ---------- */
-let draft = null;
+let draft = null, phAuto = false;
 const pform = $('#personForm');
 function openPersonDialog(p, preset = {}){
   draft = p
@@ -1293,6 +1379,8 @@ function openPersonDialog(p, preset = {}){
   const src = p || { firstName:'', lastName:preset.lastName || '', birthName:'', gender:'unknown', birthDate:'', birthPlace:'', deathDate:'', deathPlace:'', deceased:false, occupation:'', notes:'' };
   for (const k of ['firstName','lastName','birthName','birthDate','birthPlace','deathDate','deathPlace','occupation','notes']) pform.elements[k].value = src[k] || '';
   pform.elements.deceased.checked = !!src.deceased;
+  pform.elements.placeholder.checked = !!src.placeholder;
+  phAuto = !!(p && p.placeholder && !(p.firstName || '').trim());
   $$('input[name="gender"]', pform).forEach(r => r.checked = r.value === (src.gender || 'unknown'));
   $('#pdTitle').textContent = p ? `Edit ${fullName(p)}` : (preset.heading || 'Add person');
   $('#pdErr').textContent = '';
@@ -1303,11 +1391,16 @@ function openPersonDialog(p, preset = {}){
 function syncDeathRow(){ $('#deathRow').hidden = !pform.elements.deceased.checked; }
 pform.elements.deceased.addEventListener('change', syncDeathRow);
 function renderPhotoPreview(){
-  const fake = { firstName:pform.elements.firstName.value, lastName:pform.elements.lastName.value, gender:(pform.elements.gender.value || 'unknown'), photo:draft.photo };
+  const fake = { firstName:pform.elements.firstName.value, lastName:pform.elements.lastName.value, gender:(pform.elements.gender.value || 'unknown'), photo:draft.photo, placeholder:pform.elements.placeholder.checked };
   $('#photoPreview').innerHTML = avatarHtml(fake, 'lg');
   $('#photoRemove').hidden = !draft.photo;
 }
-pform.elements.firstName.addEventListener('input', () => { if (!draft.photo) renderPhotoPreview(); });
+pform.elements.firstName.addEventListener('input', e => {
+  // once a placeholder gets a first name, they're no longer a placeholder (the box can be re-ticked)
+  if (phAuto && e.target.value.trim()) { pform.elements.placeholder.checked = false; phAuto = false; }
+  if (!draft.photo) renderPhotoPreview();
+});
+pform.elements.placeholder.addEventListener('change', () => { phAuto = false; renderPhotoPreview(); });
 pform.elements.lastName.addEventListener('input', () => { if (!draft.photo) renderPhotoPreview(); });
 $$('input[name="gender"]', pform).forEach(r => r.addEventListener('change', renderPhotoPreview));
 $('#photoPick').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#photoInput').click(); } });
@@ -1373,7 +1466,7 @@ pform.addEventListener('change', e => {
 pform.addEventListener('submit', e => {
   e.preventDefault();
   const f = pform.elements, val = k => f[k].value.trim();
-  if (!val('firstName') && !val('lastName')) { $('#pdErr').textContent = 'Add a first or last name.'; f.firstName.focus(); return; }
+  if (!f.placeholder.checked && !val('firstName') && !val('lastName')) { $('#pdErr').textContent = 'Add a first or last name, or tick Placeholder.'; f.firstName.focus(); return; }
   for (const k of ['birthDate', 'deathDate']) if (val(k) && !yearOf(val(k))) { $('#pdErr').textContent = 'Dates need a four-digit year, e.g. 1948 or 1948-06-14.'; f[k].focus(); return; }
   const isNew = !draft.id;
   let p = isNew ? { id:uid(), parents:[], partners:[] } : byId.get(draft.id);
@@ -1382,7 +1475,8 @@ pform.addEventListener('submit', e => {
     firstName:val('firstName'), lastName:val('lastName'), birthName:val('birthName'),
     gender:f.gender.value || 'unknown', birthDate:val('birthDate'), birthPlace:val('birthPlace'),
     deceased:f.deceased.checked, deathDate:f.deceased.checked ? val('deathDate') : '', deathPlace:f.deceased.checked ? val('deathPlace') : '',
-    occupation:val('occupation'), notes:f.notes.value.trim(), photo:draft.photo || ''
+    occupation:val('occupation'), notes:f.notes.value.trim(), photo:draft.photo || '',
+    placeholder:f.placeholder.checked
   });
   if (isNew) data.people.push(p);
   p.parents = draft.parents.slice(0, 2);
@@ -1397,8 +1491,84 @@ pform.addEventListener('submit', e => {
   $('#personDlg').close();
   commit();
   if (canvas) canvas.centerOn(p.id);
-  toast(isNew ? `${fullName(p)} added.` : 'Changes saved.');
+  toast(isNew ? (p.placeholder ? 'Placeholder added.' : `${fullName(p)} added.`) : 'Changes saved.');
 });
+
+/* ---------- family crests ---------- */
+let crestTarget = null;
+function familySurnames(){
+  const m = new Map();
+  for (const p of data.people) for (const s of personSurnames(p)) {
+    const k = surnameKey(s);
+    if (!m.has(k)) m.set(k, { key:k, name:s, count:0 });
+    m.get(k).count++;
+  }
+  for (const [k, c] of Object.entries(data.meta.crests || {})) if (!m.has(k)) m.set(k, { key:k, name:c.name, count:0 });
+  return [...m.values()].sort((a, b) => a.name.localeCompare(b.name));
+}
+const SHIELD = '<svg width="26" height="30" viewBox="0 0 26 30" aria-hidden="true"><path d="M3 3h20v10c0 7-4.5 11.5-10 14C7.5 24.5 3 20 3 13Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+function renderCrestList(){
+  const rows = familySurnames();
+  $('#crestList').innerHTML = rows.length ? rows.map(r => {
+    const c = crestFor(r.name);
+    return `<div class="crest-row" data-key="${esc(r.key)}">
+      <div class="crest-thumb${c ? ' has' : ''}">${c ? `<img src="${esc(c.image)}" alt="${esc(r.name)} crest">` : SHIELD}</div>
+      <div class="nm2"><b>${esc(r.name)}</b><small>${r.count ? `${r.count} ${r.count === 1 ? 'person' : 'people'}` : 'Nobody in the tree has this surname now'}</small></div>
+      <div class="btns">
+        <button type="button" class="btn small" data-crest-up="${esc(r.key)}" data-name="${esc(r.name)}">${c ? 'Replace' : 'Add crest'}</button>
+        ${c ? `<button type="button" class="btn small ghost danger" data-crest-rm="${esc(r.key)}">Remove</button>` : ''}
+      </div>
+    </div>`;
+  }).join('') : '<p class="none">Add people with surnames first, then give each family a crest.</p>';
+}
+function openCrests(focusKey){
+  renderCrestList();
+  $('#crestDlg').showModal();
+  if (focusKey) {
+    const row = $(`#crestList [data-key="${CSS.escape(focusKey)}"]`);
+    if (row) { row.scrollIntoView({ block:'center' }); row.classList.add('flash'); setTimeout(() => row.classList.remove('flash'), 1400); row.querySelector('button')?.focus(); }
+  }
+}
+$('#crestDlg').addEventListener('click', async e => {
+  if (e.target.closest('[data-close]')) { $('#crestDlg').close(); return; }
+  const up = e.target.closest('[data-crest-up]');
+  if (up) { crestTarget = { key:up.dataset.crestUp, name:up.dataset.name }; $('#crestInput').click(); return; }
+  const rm = e.target.closest('[data-crest-rm]');
+  if (rm) {
+    const c = data.meta.crests[rm.dataset.crestRm]; if (!c) return;
+    delete data.meta.crests[rm.dataset.crestRm];
+    commit(); renderCrestList(); toast(`${c.name} crest removed.`);
+  }
+});
+$('#crestInput').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f || !crestTarget) return;
+  try {
+    const image = await fitImage(f, 200);
+    data.meta.crests = data.meta.crests || {};
+    data.meta.crests[crestTarget.key] = { name:crestTarget.name, image };
+    commit(); renderCrestList(); toast(`${crestTarget.name} crest saved.`);
+  } catch (err) { toast(err.message, true); }
+  crestTarget = null;
+});
+// Crests keep their shape and transparency: scaled to fit a box, never cropped.
+function fitImage(file, max){
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, max / Math.max(w, h));
+      const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+      const ctx = c.getContext('2d'); ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      let out = c.toDataURL('image/webp', 0.9);
+      if (!out.startsWith('data:image/webp')) out = c.toDataURL('image/png');
+      res(out);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('That file couldn’t be opened as an image. Try a PNG or JPG.')); };
+    img.src = url;
+  });
+}
 
 /* ---------- settings ---------- */
 const sform = $('#settingsForm');
@@ -1490,6 +1660,7 @@ menu.addEventListener('keydown', e => {
 menu.addEventListener('click', e => {
   const b = e.target.closest('[data-menu]'); if (!b) return; closeMenu();
   if (b.dataset.menu === 'settings') openSettings();
+  if (b.dataset.menu === 'crests') openCrests();
   if (b.dataset.menu === 'export') exportJson();
   if (b.dataset.menu === 'import') $('#importFile').click();
   if (b.dataset.menu === 'sample') loadSample();
@@ -1532,6 +1703,7 @@ function sampleData(){
     P('david','David','Clarke','male','1949','Leicester','2019','Exeter',{ partners:['susan'] }),
     P('jean','Jean','Hale','female','1950-09-03','Cardiff','','',{ birthName:'Bell', parents:['arthur','edith'], partners:['peter'], occupation:'Nurse' }),
     P('robert','Robert','Bell','male','1953','Cardiff','','',{ parents:['arthur','edith'] }),
+    P('robert-child','','','female','','','','',{ parents:['robert'], placeholder:true, notes:'Robert mentioned a daughter in Canada. Name not known yet.' }),
     P('daniel','Daniel','Hale','male','1976-01-22','Exeter','','',{ parents:['peter','jean'], partners:['priya'] }),
     P('claire','Claire','Okafor','female','1979','Exeter','','',{ birthName:'Hale', parents:['peter','jean'], partners:['sam'] }),
     P('tom','Tom','Clarke','male','1980','Exeter','','',{ parents:['david','susan'] }),
